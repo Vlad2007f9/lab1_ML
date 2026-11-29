@@ -1,6 +1,7 @@
 package com.example.nesterenko.lab_1ml.data
 
 import com.example.nesterenko.lab_1ml.data.local.BookEntity
+import com.example.nesterenko.lab_1ml.data.remote.dto.BookDto
 import com.example.nesterenko.lab_1ml.model.Book
 
 fun BookEntity.toBook() : Book =
@@ -20,3 +21,20 @@ fun Book.toEntity() : BookEntity =
         description = description,
         isRead = isRead
     )
+
+fun BookDto.toBook(): Book {
+    val author = authors.joinToString(separator = ", ")
+    {
+        it.name
+    }.ifBlank {
+        "Unknown author"
+    }
+
+    return Book(
+        id = id,
+        title = title,
+        author = author,
+        description = summaries.firstOrNull(),
+        isRead = false
+    )
+}

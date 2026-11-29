@@ -17,7 +17,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
-
+import kotlinx.coroutines.flow.combine
+import kotlinx.serialization.SerializationException
+import okio.IOException
+import retrofit2.HttpException
 
 private val initialBooks = listOf(
     Book(
@@ -49,12 +52,20 @@ class BookViewModel(
     private val repository: BookRepository
 ) : ViewModel() {
 
-    val uiState: StateFlow<BookListUiState> =
-        repository
-            .observeBooks()
-            .map { books ->
+    private data class RefreshUiState(
+        val isLoading: Boolean = false,
+        val errorMessage: String? = null
+    )
+    private val _refreshState = MutableStateFlow(RefreshUiState())
+
+    val uiState: StateFlow<BookListUiState> = combine(
+        repository.observeBooks(),
+        _refreshState,
+    ) { books, refreshState ->
                 BookListUiState(
-                    books = books
+                    books = books,
+                    isLoading = refreshState.isLoading,
+                    errorMessage = refreshState.errorMessage
                 )
             }
             .stateIn(
@@ -62,6 +73,7 @@ class BookViewModel(
                 started = SharingStarted.WhileSubscribed(5_000),
                 initialValue = BookListUiState()
             )
+
 
     fun addBook(title: String, author: String, description: String?, isRead: Boolean)
     {
@@ -88,10 +100,7 @@ class BookViewModel(
         viewModelScope.launch {
             repository.updateBook(updateBook)
         }
-
-
     }
-
     companion object {
         val Factory: ViewModelProvider.Factory =
             viewModelFactory {
@@ -104,5 +113,21 @@ class BookViewModel(
             }
     }
 
+    fun refreshBooks(){
+        viewModelScope.launch {
+            _refreshState.update { it.copy(isLoading = true, errorMessage = null) }
+            try {
+                val result = repository.refreshBooks()
 
+                if(!result.isSuccess) {
+                    _refreshState.update {it.copy(errorMessage = result.errorMessage)}
+                }
+
+            }  finally {
+                _refreshState.update { it.copy(isLoading = false)
+                }
+            }
+
+        }
+    }
 }

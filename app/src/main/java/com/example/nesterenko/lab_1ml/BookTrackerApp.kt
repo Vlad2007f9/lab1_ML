@@ -31,9 +31,6 @@ import com.example.nesterenko.lab_1ml.ui.BookViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
-
-
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookTrackerApp() {
@@ -46,7 +43,6 @@ fun BookTrackerApp() {
         rememberNavBackStack(
             BookListRoute
         )
-
 
     NavDisplay(
         backStack = backStack,
@@ -61,6 +57,10 @@ fun BookTrackerApp() {
                 BookListScreen(
                     books = uiState.books,
 
+                    isLoading = uiState.isLoading,
+
+                    errorMessage = uiState.errorMessage,
+
                     onBookClick = { bookId ->
                         backStack.add(
                             BookDetailsRoute(
@@ -69,11 +69,8 @@ fun BookTrackerApp() {
                         )
                     },
 
-                    onAddBook = {
-                        backStack.add(
-                            AddBookRoute
-                        )
-                    }
+                    onAddBook = { backStack.add(AddBookRoute) },
+                    onRefresh = {bookViewModel.refreshBooks()}
                 )
             }
 
