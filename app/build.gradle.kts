@@ -66,6 +66,9 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.kotlinx.serialization)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.coil.compose)
     ksp(libs.androidx.room3.compiler)
     implementation(libs.androidx.sqlite.framework)
+    implementation(libs.coil.network.okhttp)
+
 }
