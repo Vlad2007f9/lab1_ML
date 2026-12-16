@@ -70,5 +70,6 @@ dependencies {
     ksp(libs.androidx.room3.compiler)
     implementation(libs.androidx.sqlite.framework)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.work.runtime)
 
 }
